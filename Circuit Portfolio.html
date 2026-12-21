@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit Portfolio</title>
+<meta name="claude:search" content="A template for an electronics portfolio website with a cartoon circuit board theme, featuring ESP32 and Arduino Uno project pages in a simple, mid-2010s personal site style. Visitors open projects and scroll to trace a wire that lights LEDs, with electricity flowing across the background. Name, text and photos are placeholders.">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dbe7da;--card:#f3f7f0;--ink:#173526;--trace:#a9c3ab;--copper:#44795a;--spark:#d9952f;--led:#eecd68;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14281d;--card:#203a2b;--ink:#e6efe3;--trace:#2e4d39;--copper:#7db98e;--spark:#ebdc8d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14281d;--card:#203a2b;--ink:#e6efe3;--trace:#2e4d39;--copper:#7db98e;--spark:#ebdc8d}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+body{background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 Fredoka,"Trebuchet MS",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.chunk{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+nav a{padding:5px 16px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:99px;box-shadow:3px 3px 0 var(--ink)}
+nav a.on{background:var(--led);color:#173526}
+a:focus-visible{outline:4px solid var(--spark);outline-offset:3px}
+main{position:relative;z-index:1;max-width:980px;margin:auto;padding:0 20px 0 64px}
+section{padding:56px 0}
+#home{min-height:86vh;display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+#home>div:first-child{flex:1 1 320px}
+h1{font-size:clamp(2.6rem,8vw,5rem);line-height:1.02;margin-bottom:16px}
+h2{font-size:2.2rem;margin-bottom:24px}
+.btn{display:inline-block;margin-top:24px;padding:10px 24px;background:var(--led);color:#173526;font-weight:700;text-decoration:none}
+.photo{display:grid;place-items:center;min-height:180px;border:3px dashed var(--copper);border-radius:14px;background:var(--bg);font-weight:500}
+#home .photo{flex:0 1 300px;aspect-ratio:1;border-radius:50%;margin:auto}
+.project{padding:22px;margin-bottom:56px}
+.project h3{font-size:1.6rem;margin-bottom:12px}
+.project .photo{margin-bottom:20px;min-height:230px}
+.step{margin-top:14px;padding:14px 16px;border:3px solid var(--trace);border-radius:14px;min-height:130px;transition:.4s}
+.step.lit,.hl.lit{border-color:var(--led);box-shadow:0 0 0 3px var(--led),0 0 28px var(--led)}
+.final{min-height:170px}
+.bulb{display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:-4px;border-radius:50% 50% 3px 3px;border:3px solid var(--ink);background:var(--trace)}
+.lit .bulb{background:var(--led);box-shadow:0 0 22px 8px var(--led);animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.5)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.grid>div{padding:20px;min-height:140px;transition:.4s}
+#wire{position:absolute;left:0;top:0;width:60px;overflow:visible;pointer-events:none}
+#wire path{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+#wire circle{fill:var(--card);stroke:var(--ink);stroke-width:3}
+#wire circle.lit{fill:var(--led);filter:drop-shadow(0 0 9px var(--led))}
+#tip{fill:var(--spark)!important;filter:drop-shadow(0 0 8px var(--spark))}
+[hidden]{display:none!important}
+.card{display:block;padding:16px;color:var(--ink);text-decoration:none;transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.card h3{margin-top:12px}
+.tag{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--copper);color:var(--bg);font-weight:700}
+pre{overflow-x:auto;padding:14px;border-radius:12px;background:#173526;color:#e6efe3;font-size:.9rem}
+#detail h1{margin:20px 0 10px;font-size:clamp(2rem,6vw,3.4rem)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lit .bulb{animation:none}}
+body{font:400 1rem/1.65 Lato,Helvetica,Arial,sans-serif}
+canvas{opacity:.5}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.15}
+h2{font-size:1.8rem;padding-bottom:6px;border-bottom:1px solid var(--trace)}
+.project h3{font-size:1.4rem}
+.chunk{border:1px solid var(--trace);border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+nav{justify-content:flex-end;gap:4px;padding:10px max(20px,calc(50% - 470px));background:var(--card);border-bottom:1px solid var(--trace)}
+nav span{margin-right:auto;font:1.15rem Georgia,serif;align-self:center}
+nav a.chunk{border:0;border-bottom:3px solid transparent;border-radius:0;box-shadow:none;background:none;padding:4px 10px;font-weight:400}
+nav a.chunk.on{background:none;color:var(--ink);border-bottom-color:var(--copper)}
+body::before{background:var(--card)}
+.btn.chunk{background:var(--copper);color:var(--bg);border:0;padding:9px 18px}
+.photo{border:1px solid var(--trace);border-radius:3px;font-weight:400}
+#home .photo{border:6px solid var(--card)}
+.step{border-width:1px;border-radius:4px}
+.step.lit,.hl.lit{box-shadow:0 0 0 1px var(--led),0 0 14px var(--led)}
+.tag{background:none;border:1px solid var(--copper);color:var(--ink);border-radius:3px;font-weight:400;font-size:.85rem}
+#wire path{stroke-width:4}
+footer{position:relative;z-index:1;text-align:center;padding:24px 20px;font-size:.9rem;background:var(--card);border-top:1px solid var(--trace)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<nav><span>[Your Name]</span><a class="chunk" href="#home">Home</a><a class="chunk" href="#projects">Projects</a><a class="chunk" href="#skills">Skills</a><a class="chunk" href="#contact">Contact</a></nav>
+<main>
+<svg id="wire" aria-hidden="true"><path id="base" stroke="var(--trace)"/><path id="live" stroke="var(--copper)"/><g id="leds"></g><circle id="tip" r="7"/></svg>
+<div id="homeview">
+<section id="home">
+<div><h1>Hi, I’m<br>[Your Name]</h1><p>[A short intro: what you study or do, what you like to build, and what you’re looking for.]</p><a class="btn chunk" href="#projects">See my projects</a></div>
+<div class="photo chunk">Your photo</div>
+</section>
+<section id="projects"><h2 data-led>Projects</h2><div id="list" class="grid"></div></section>
+<section id="skills"><h2 data-led>Skills</h2><div class="grid">
+<div class="chunk hl" data-led><h3>Hardware</h3><p>[Soldering, PCB layout, testing]</p></div>
+<div class="chunk hl" data-led><h3>Software</h3><p>[Languages, firmware, CAD tools]</p></div>
+<div class="chunk hl" data-led><h3>Lab gear</h3><p>[Oscilloscope, multimeter, etc.]</p></div></div></section>
+<section id="contact" style="min-height:70vh"><h2>Contact</h2><div class="chunk hl project" data-led><h3><span class="bulb"></span>Let’s connect</h3><p>[Email]<br>[LinkedIn]<br>[GitHub]</p></div></section>
+</div>
+<div id="detail" hidden></div>
+</main>
+<footer>© 2026 [Your Name]. I designed and put this site together as a personal project.<br>Last updated [month year]</footer>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const step=(t,d)=>`<div class="step" data-led><h4>${t}</h4><p>[${d}]</p></div>`;
+const projects=[{board:'ESP32',pin:2},{board:'Arduino Uno',pin:13},{board:'ESP32',pin:2}];
+$('#list').innerHTML=projects.map((p,i)=>`<a class="chunk card hl" data-led href="#project-${i+1}"><div class="photo">Project photo</div><h3>Project ${i+1} title</h3><p>[One-line summary]</p><span class="tag">${p.board}</span></a>`).join('');
+const page=(p,n)=>`<section><a class="btn chunk" href="#projects">Back to projects</a><h1>Project ${n} title</h1><span class="tag">${p.board}</span><p>[What it does, in two sentences]</p></section><div class="chunk project"><div class="photo">Main project photo</div>${step('The idea','What problem were you solving?')}${step('Parts list',p.board+', sensors, outputs, power supply')}${step('Wiring and schematic','Which pins connect to what?')}<div class="photo" style="margin-top:14px">Schematic or wiring photo</div><div class="step" data-led><h4>Code</h4><pre>// Example blink sketch: replace with yours\nconst int LED_PIN = ${p.pin};\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);\n  delay(500);\n  digitalWrite(LED_PIN, LOW);\n  delay(500);\n}</pre></div>${step('Build and testing','What broke, and how did you fix it?')}<div class="step final" data-led><h4><span class="bulb"></span>Final delivery</h4><p>[The finished result and what you learned]</p><div class="photo" style="margin-top:12px">Final photo or video</div></div></div>`;
+
+const main=$('main'),svg=$('#wire'),live=$('#live'),tip=$('#tip');
+let nodes=[],len=0,H=0;
+function buildWire(){
+  H=main.offsetHeight;svg.setAttribute('height',H);
+  const top=main.getBoundingClientRect().top;
+  const every=all('[data-led]').filter(el=>el.offsetParent).map(el=>({el,y:el.getBoundingClientRect().top-top+26})),twin=t=>every.some(o=>o!==t&&o.el.parentNode===t.el.parentNode&&Math.abs(o.y-t.y)<20),targets=every.filter(t=>!twin(t)),extras=every.filter(twin);
+  let x=18,d=`M${x} 20`;
+  targets.forEach((t,i)=>{const nx=i%2?18:42;d+=` V${t.y-60} L${nx} ${t.y-36} V${t.y}`;x=nx;t.x=x});
+  d+=` V${H-20}`;
+  $('#base').setAttribute('d',d);live.setAttribute('d',d);
+  len=live.getTotalLength();live.style.strokeDasharray=len;
+  $('#leds').innerHTML=targets.map(t=>`<circle cx="${t.x}" cy="${t.y}" r="10"/>`).join('');
+  nodes=[...targets.map((t,i)=>({...t,dot:$('#leds').children[i]})),...extras];
+  trace();
+}
+function trace(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  let y=scrollY+innerHeight*.65-main.getBoundingClientRect().top-scrollY;
+  y=scrollY>=max-4?H:Math.max(20,Math.min(H,y+0));
+  let a=0,b=len;
+  for(let i=0;i<20;i++){const m=(a+b)/2;live.getPointAtLength(m).y<y?a=m:b=m}
+  live.style.strokeDashoffset=len-a;
+  const p=live.getPointAtLength(a);tip.setAttribute('cx',p.x);tip.setAttribute('cy',p.y);
+  nodes.forEach(n=>{const on=p.y>=n.y-1;n.dot?.classList.toggle('lit',on);n.el.classList.toggle('lit',on)});
+  let cur='home';all('#homeview section').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
+  if(scrollY>=max-4)cur='contact';
+  if($('#homeview').hidden)cur='projects';
+  all('nav a').forEach(l=>l.classList.toggle('on',l.hash=='#'+cur));
+}
+addEventListener('scroll',trace,{passive:true});
+new ResizeObserver(buildWire).observe(main);
+function route(){
+  const h=location.hash.slice(1)||'home',m=h.match(/^project-(\d)$/),p=m&&projects[m[1]-1],was=!$('#detail').hidden;
+  $('#homeview').hidden=!!p;$('#detail').hidden=!p;
+  if(p){$('#detail').innerHTML=page(p,m[1]);scrollTo({top:0,behavior:'instant'})}
+  else if(h=='home')scrollTo({top:0,behavior:was?'instant':'auto'});
+  else document.getElementById(h)?.scrollIntoView({behavior:was?'instant':'auto'});
+  buildWire();
+}
+addEventListener('hashchange',route);route();
+
+// Background board
+const cv=$('#bg'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let traces=[],W,Ht;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function board(){
+  const r=devicePixelRatio||1;W=innerWidth;Ht=innerHeight;cv.width=W*r;cv.height=Ht*r;g.setTransform(r,0,0,r,0,0);
+  const rows=Math.ceil(Ht/120);
+  traces=Array.from({length:rows},(_,i)=>{
+    const y=i*120+60,dir=i%2?-1:1,x0=dir>0?-20:W+20,x1=x0+dir*rnd(.15,.45)*W,k=rnd(25,45)*(Math.random()<.5?-1:1),x2=x1+dir*Math.abs(k),x3=x2+dir*rnd(.2,.4)*W;
+    const pts=[[x0,y],[x1,y],[x2,y+k],[x3,y+k]];
+    const segs=pts.slice(1).map((p,j)=>Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]));
+    return{pts,segs,L:segs.reduce((a,b)=>a+b),d:rnd(0,900),v:rnd(1.5,3),glow:0,type:i%4}
+  });
+}
+function at(t,d){let i=0;while(i<t.segs.length-1&&d>t.segs[i])d-=t.segs[i++];const f=Math.max(0,Math.min(1,d/t.segs[i])),a=t.pts[i],b=t.pts[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function line(pts,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+const O='#3b4a40';
+function box(x,y,w,h,c,r=3){g.fillStyle=c;g.strokeStyle=O;g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();g.stroke()}
+function pins(x,y,n,gap,len){for(let i=0;i<n;i++)box(x+i*gap,y,4,len,'#c9cfc4',1)}
+const parts=[
+  (x,y)=>{line([[x-42,y],[x+42,y]],'#aab3a8',4);box(x-25,y-11,50,22,'#cdb48a',10);['#7a4a2b','#222','#b8463c','#b99a45'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(x-15+i*8+(i>2?4:0),y-10,4,20)})},
+  (x,y)=>{pins(x-28,y-25,6,11,11);pins(x-28,y+14,6,11,11);box(x-34,y-16,68,32,'#27302b');g.fillStyle='#8d9a90';g.beginPath();g.arc(x-34,y,6,-1.57,1.57);g.fill();g.beginPath();g.arc(x-24,y+8,3,0,7);g.fill()},
+  (x,y)=>{box(x-55,y-38,110,76,'#3d7d86',6);box(x-64,y-28,24,22,'#c2c8c4');box(x-62,y+12,20,18,'#27302b');box(x-30,y-34,78,8,'#27302b',1);box(x-20,y+26,68,8,'#27302b',1);box(x-10,y+2,52,16,'#27302b');pins(x-6,y-3,7,7,5);pins(x-6,y+18,7,7,5);box(x-28,y-14,14,14,'#c2c8c4');box(x+38,y-18,9,9,'#b8564a',5)},
+  (x,y)=>{pins(x-46,y-33,10,10,9);pins(x-46,y+24,10,10,9);box(x-52,y-26,104,52,'#2b3a33',5);box(x-58,y-10,14,20,'#c2c8c4');box(x-20,y-20,48,40,'#b9c0bd');line([[x+33,y-18],[x+47,y-18],[x+47,y-10],[x+35,y-10],[x+35,y-2],[x+47,y-2],[x+47,y+6],[x+35,y+6],[x+35,y+14],[x+47,y+14]],'#c9a85c',2);box(x-36,y+10,7,7,'#b8564a',1)}
+];
+function led5(x,y,glow,c){line([[x-5,y+6],[x-5,y+24]],'#aab3a8',3);line([[x+5,y+6],[x+5,y+20]],'#aab3a8',3);g.shadowColor=c;g.shadowBlur=35*glow;g.fillStyle=c;g.globalAlpha=.45+.55*glow;g.beginPath();g.arc(x,y-6,11,Math.PI,0);g.lineTo(x+11,y+7);g.lineTo(x-11,y+7);g.closePath();g.fill();g.globalAlpha=1;g.shadowBlur=0;g.strokeStyle=O;g.lineWidth=2;g.stroke();box(x-14,y+5,28,5,c,1)}
+function draw(){
+  const s=getComputedStyle(document.documentElement),v=n=>s.getPropertyValue(n).trim();
+  const tr=v('--trace'),sp=v('--spark'),led=v('--led');
+  g.clearRect(0,0,W,Ht);g.lineJoin=g.lineCap='round';
+  traces.forEach(t=>{
+    line(t.pts,tr,5);
+    t.d+=t.v;if(t.d>t.L+250)t.d=0;
+    const mid=t.segs[0]*.6,[cx,cy]=at(t,mid),[ex,ey]=t.pts[3],near=Math.abs(t.d-mid)<40;
+    if(t.d>=t.L)t.glow=1;else t.glow*=.97;
+    if(!still&&t.d<t.L){g.shadowColor=sp;g.shadowBlur=14;line(Array.from({length:8},(_,j)=>at(t,Math.max(0,t.d-j*7))),sp,4);g.shadowBlur=0}
+    if(near){g.shadowColor=led;g.shadowBlur=22}
+    parts[t.type](cx,cy);g.shadowBlur=0;
+    led5(ex,ey,t.glow,['#d9695b','#eecd68','#78bd78'][t.type%3]);
+  });
+  if(!still)requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{board();if(still)draw()});
+board();draw();
+</script>
+</body>
+</html>
